@@ -1,0 +1,58 @@
+# Ledger Kata: a Spring Boot ledger and its PostgreSQL.
+#   docker compose up -d --build              then open http://127.0.0.1:8063
+#   docker compose run --rm --build tests     the TestNG tests, against their own empty database
+#   docker compose down -v
+name: ledgerkata
+
+services:
+  db:
+    image: postgres:17-alpine
+    # Two transactions that wait for each other are found after 100 ms instead of 1 s. Safe mode never has any;
+    # naive mode has them all the time, and with 1 s each its storm would take most of an hour.
+    command: ["postgres", "-c", "deadlock_timeout=100ms"]
+    environment:
+      POSTGRES_USER: ledger
+      # Not a secret: this database is reachable only from the two networks below, which exist only on this computer.
+      POSTGRES_PASSWORD: ledger
+      POSTGRES_DB: ledger
+    tmpfs: ["/var/lib/postgresql/data"]   # the data is gone when the container is removed
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [inside]
+    mem_limit: 512m
+
+  ledger:
+    build: .
+    image: ledgerkata/ledger
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ledger
+      MODE: "${MODE:-safe}"
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:${LEDGER_PORT:-8063}:8080"]
+    networks: [inside, outside]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    pids_limit: 300
+
+  tests:
+    profiles: [tests]
+    build: { context: ., target: tests }
+    image: ledgerkata/tests
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ledger
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [inside, outside]
+
+networks:
+  # The database is only here; nothing on this network can reach the internet.
+  inside:
+    internal: true
+  outside: {}

@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-10",
+ "threads": 48,
+ "transfers": 6000,
+ "runs": [
+  {
+   "mode": "safe",
+   "requests": 10376,
+   "transfers": 6000,
+   "seconds": 5.4,
+   "answers": {
+    "201": 7865,
+    "409": 2511
+   },
+   "failed": 0,
+   "posted": 4564,
+   "rejected": 1436,
+   "replays": 4376,
+   "keysPaidTwice": 0,
+   "movedTwice": 0,
+   "moneyOff": 0,
+   "balancesOff": 0,
+   "negativeBalances": 0,
+   "clean": true
+  },
+  {
+   "mode": "naive",
+   "requests": 10376,
+   "transfers": 6000,
+   "seconds": 250.2,
+   "answers": {
+    "201": 7217,
+    "409": 445,
+    "503": 2714
+   },
+   "failed": 2714,
+   "posted": 7217,
+   "rejected": 445,
+   "replays": 0,
+   "keysPaidTwice": 1864,
+   "movedTwice": 88288490,
+   "moneyOff": 10705279,
+   "balancesOff": 8,
+   "negativeBalances": 0,
+   "clean": false
+  }
+ ]
+}

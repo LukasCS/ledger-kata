@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger Kata</title>
+<meta name="description" content="A payments ledger in Spring Boot. Send the same transfer once, twice or thirty times at the same moment: the money moves once, and an audit of the books shows it.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Ledger Kata</h1>
+  <p class="lead">A payment request can arrive twice: the answer got lost, the app retried, somebody pressed the button again. This ledger moves the money once per key, however often and however close together the request arrives.</p>
+  <p id="mode" class="mode" role="status">Looking for the ledger</p>
+</header>
+<main>
+  <section id="replay" class="panel" aria-labelledby="replay-title" hidden>
+    <h2 id="replay-title">Recording</h2>
+    <p id="replay-about"></p>
+    <div class="controls">
+      <button type="button" id="play" aria-pressed="true">Pause</button>
+      <label for="scrub">Step <output id="clock" for="scrub">0</output> of <span id="length">0</span></label>
+      <input type="range" id="scrub" min="0" max="0" step="1" value="0">
+    </div>
+    <p id="note" class="soft" role="status"></p>
+  </section>
+
+  <section aria-labelledby="books-title">
+    <h2 id="books-title">Do the books agree?</h2>
+    <p class="soft">Every posted transfer is two entries that add up to zero. The audit compares the balances with the entries, the money in all accounts with the money at the start, and counts keys that were paid more than once.</p>
+    <dl id="tiles" class="tiles"></dl>
+  </section>
+
+  <div class="two">
+    <div>
+      <section aria-labelledby="accounts-title">
+        <h2 id="accounts-title">Accounts</h2>
+        <table>
+          <thead><tr><th scope="col">Account</th><th scope="col" class="n">Balance</th><th scope="col" class="n">Since the start</th></tr></thead>
+          <tbody id="accounts"></tbody>
+        </table>
+      </section>
+      <section aria-labelledby="last-title">
+        <h2 id="last-title">The last transfers</h2>
+        <ol id="transfers" class="transfers"></ol>
+      </section>
+    </div>
+
+    <section aria-labelledby="send-title">
+      <h2 id="send-title">Send a transfer</h2>
+      <form id="send" class="send">
+        <label for="from">From <select id="from" name="from"></select></label>
+        <label for="to">To <select id="to" name="to"></select></label>
+        <label for="amount">Pesos <input type="number" id="amount" name="amount" min="1" max="1000000000" step="1" value="2500" inputmode="numeric"></label>
+        <button type="submit">Send with a new key</button>
+      </form>
+      <p class="soft">Then do to that request what the real world does:</p>
+      <div class="row">
+        <button type="button" id="again">Send it again, same key</button>
+        <button type="button" id="thirty">Send it 30 times at once</button>
+        <button type="button" id="changed">Same key, other amount</button>
+      </div>
+      <p id="key" class="soft"></p>
+      <p id="said" class="said" role="status"></p>
+    </section>
+  </div>
+
+  <section aria-labelledby="proof-title" id="proof-section">
+    <h2 id="proof-title">The same storm, with and without the key</h2>
+    <p id="proof-about" class="soft"></p>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="proof-title">
+      <table>
+        <thead><tr><th scope="col">Mode</th><th scope="col" class="n">Requests</th><th scope="col" class="n">Different transfers</th><th scope="col" class="n">Requests stopped by a deadlock</th><th scope="col" class="n">Keys paid twice</th><th scope="col" class="n">Pesos moved twice</th><th scope="col" class="n">Money created or lost</th><th scope="col" class="n">Balances that disagree with their entries</th></tr></thead>
+        <tbody id="proof"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol class="how">
+      <li>Every transfer request carries a key in the header <code>Idempotency-Key</code>. The client makes it up once and sends it with every retry.</li>
+      <li>The ledger first inserts the transfer under that key. The database allows a key once: a second request with the same key waits until the first is finished, then finds it there.</li>
+      <li>It then gets the stored answer, marked <code>Idempotent-Replayed: true</code>. Nothing moves. The same key with a different body is refused.</li>
+      <li>Both accounts are locked in a fixed order while they change, so two transfers in opposite directions cannot block each other.</li>
+      <li>Claiming the key, changing the balances and writing the two entries are one database transaction: all of it happens, or none.</li>
+    </ol>
+  </section>
+</main>
+<footer><p>Code, tests and how it was checked: <a href="https://github.com/LukasCS/ledger-kata">github.com/LukasCS/ledger-kata</a></p></footer>
+<script src="main.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+:root { --bg: #0f1216; --card: #181d24; --ink: #eef2f6; --soft: #aab4c0; --line: #303945; --brand: #7fd1b9; --good: #46b97f; --bad: #f2686f; --focus: #7cc4ff; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+header, main, footer { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 26px; }
+h1 { font-size: 2rem; margin: 0; line-height: 1.2; }
+h2 { font-size: 1.25rem; margin: 30px 0 8px; }
+p { margin: 0 0 8px; }
+a { color: var(--brand); }
+code { font: .92em ui-monospace, Consolas, monospace; background: #222a34; border-radius: 4px; padding: 1px 5px; }
+.lead { color: var(--soft); max-width: 74ch; margin-top: 6px; }
+.soft { color: var(--soft); }
+.mode { border-left: 3px solid var(--brand); padding-left: 12px; max-width: 74ch; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 18px 12px; margin-top: 18px; }
+.panel h2 { margin-top: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.controls input[type=range] { flex: 1 1 220px; min-height: 44px; accent-color: var(--brand); }
+#note { min-height: 3.1em; margin: 6px 0 0; color: var(--ink); }
+output, .n, dd { font-variant-numeric: tabular-nums; }
+
+button, select, input[type=number] { font: inherit; color: var(--ink); min-height: 44px; border-radius: 8px; border: 1px solid #5d6b7c; }
+button { background: #232b35; padding: 0 14px; cursor: pointer; }
+button:hover { background: #2c3642; }
+button[aria-disabled="true"] { color: #8794a3; border-color: var(--line); background: transparent; cursor: not-allowed; }
+select, input[type=number] { background: #0b0e12; padding: 0 8px; }
+input[type=number] { width: 8.5em; }
+select:disabled, input:disabled { color: #8794a3; border-color: var(--line); opacity: 1; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 12px 0 8px; }
+.tiles div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.tiles dt { color: var(--soft); font-size: .85rem; }
+.tiles dd { margin: 0; font-size: 1.45rem; }
+.tiles p { font-size: .84rem; margin: 2px 0 0; }
+.tiles .good { border-color: var(--good); }
+.tiles .bad { border-color: var(--bad); }
+.tiles .good dd::before { content: "✓ "; color: var(--good); }
+.tiles .bad dd::before { content: "✗ "; color: var(--bad); }
+
+.two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 30px; align-items: start; }
+.transfers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.transfers li { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 8px; padding: 7px 12px; }
+.transfers li.rejected { border-left-color: var(--bad); }
+.transfers p { margin: 0; }
+.transfers .soft { font-size: .88rem; }
+
+.send { display: grid; gap: 10px; margin-bottom: 14px; }
+.send label { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; }
+.send select, .send input { width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+#key { font-size: .84rem; margin-top: 10px; overflow-wrap: anywhere; min-height: 1.5em; }
+.said { min-height: 4.6em; border-left: 3px solid var(--brand); padding-left: 12px; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-top: 4px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+thead th { color: var(--soft); font-weight: 600; font-size: .86rem; }
+tbody th { font-weight: 400; }
+.n { text-align: right; }
+tr.wrong { background: #2a1b1e; }
+.how { color: var(--soft); padding-left: 22px; max-width: 80ch; }
+footer { color: var(--soft); font-size: .9rem; padding: 14px 20px 34px; }
+footer a { display: inline-block; padding: 3px 0; }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } header, main, footer { padding-left: 14px; padding-right: 14px; } }
