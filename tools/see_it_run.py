@@ -85,6 +85,9 @@ def tests():
     check("the TestNG tests pass against a real PostgreSQL (Maven, in Docker)", ran.returncode == 0 and "BUILD SUCCESS" in said and int(total[0]) >= 987 and total[1:] == ("0", "0", "0"),
           f"{total[0]} test runs, {total[1]} failures, {total[2]} errors")
     check("no deadlock was reported during the storms of the tests", "deadlock detected" not in said)
+    # The tests leave their transfers in the database, and which class runs last differs between computers.
+    # The live ledger below must start with fresh accounts, so the database of the tests is removed here.
+    compose("--profile", "tests", "down", "-v", "--remove-orphans", timeout=300)
 
 
 def proofs():
